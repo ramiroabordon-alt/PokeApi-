@@ -60,10 +60,10 @@ async function loadPokemon() {
         // TODO 1.3: Crear un bucle for que vaya del 1 al 5
         // Dentro del bucle, añade al array las promesas de fetchPokemonData(i)
         // PISTA: usa nombreArray.push(fetchPokemonData(i))
-        for (let i = 1; i <= 5; i++) {
+        for (let i = 1; i <= 100; i++) {
             pokemonPromises.push(fetchPokemonData(i));
         }
-        
+         
         // TODO 1.4: Esperar a que todas las promesas se resuelvan
         // PISTA: Usa Promise.all() con await
         const pokemonList = await Promise.all(pokemonPromises);
@@ -119,20 +119,21 @@ async function loadPokemon() {
 async function fetchPokemonData(pokemonId) {
     try {
         // TODO 2.1: Hacer una petición fetch a la API
-        // PISTA: const response = await fetch(POKEAPI_BASE_URL + pokemonId);
+        // PISTA: 
         // ¿Por qué usamos await? ¡Porque fetch() devuelve una promesa!
         
         /* ESCRIBE TU CÓDIGO AQUÍ */
         
-        
+         const response = await fetch(POKEAPI_BASE_URL + pokemonId);
         // TODO 2.2: Verificar si la respuesta es exitosa
-        // PISTA: if (!response.ok) { throw new Error(`Error HTTP: ${response.status}`); }
+         if (!response.ok) { throw new Error(`Error HTTP: ${response.status}`); }
         
         /* ESCRIBE TU CÓDIGO AQUÍ */
         
         
         // TODO 2.3: Convertir la respuesta a JSON
-        // PISTA: const pokemonData = await response.json();
+         const pokemonData = await response.json();
+         console.log('Respuesta de la API:',pokemonData);
         // ¿Por qué usamos await? ¡Porque .json() también devuelve una promesa!
         
         /* ESCRIBE TU CÓDIGO AQUÍ */
@@ -145,12 +146,12 @@ async function fetchPokemonData(pokemonId) {
         
         /* ESCRIBE TU CÓDIGO AQUÍ */
         return {
-            // id: ?,
-            // name: ?,
-            // height: ?,
-            // weight: ?,
-            // types: ?,
-            // sprite: ?
+            id: pokemonData.id ,
+            name:pokemonData.name,
+            height:pokemonData.height,
+            weight:pokemonData.weight,
+            types: pokemonData.types.map(type => type.type.name),
+            sprite:pokemonData.sprites.other['official-artwork'].front_default || pokemonData.sprites.front_default,
         };
         
     } catch (error) {
@@ -173,7 +174,7 @@ async function fetchPokemonData(pokemonId) {
 
 function renderPokemonCards(pokemonList) {
     // TODO 3.1: Limpiar el contenedor
-    // PISTA: pokemonContainer.innerHTML = '';
+      pokemonContainer.innerHTML = '';
     
     /* ESCRIBE TU CÓDIGO AQUÍ */
     
@@ -183,9 +184,14 @@ function renderPokemonCards(pokemonList) {
     // Dentro del forEach, usa createPokemonCard() y appendChild()
     
     /* ESCRIBE TU CÓDIGO AQUÍ */
-    
+    pokemonList.forEach( pokemon => {
+        const card = createPokemonCard(pokemon);
+        pokemonContainer.appendChild(card);
+        
+    });
     
 }
+
 
 /* ==============================================
    🎨 FUNCIONES YA COMPLETADAS
